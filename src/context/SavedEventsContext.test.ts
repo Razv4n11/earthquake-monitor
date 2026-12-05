@@ -116,7 +116,7 @@ test("loads persisted events, reports malformed saved data, and clears state", (
 
   assert.equal(screen.getByTestId("invalid-count").textContent, "0");
   assert.match(
-    screen.getByText("Saved-event data in browser storage has an invalid format.").textContent ?? "",
+    screen.getByText(/Could not read saved data from browser storage/).textContent ?? "",
     /invalid format/,
   );
 });

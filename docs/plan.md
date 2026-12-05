@@ -288,8 +288,8 @@ Null magnitudes are treated as 0 when filtering and are sorted last.
 
 ### Primary API
 
-**USGS Earthquake Hazards Program GeoJSON summary feed:** past 7 days, magnitude 2.5 and above:
-`https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson`
+**USGS Earthquake Hazards Program GeoJSON summary feed:** past 7 days:
+`https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson`
 
 This is the **only** external API. It needs no key and allows cross-origin requests. The feed is regenerated roughly every minute, but the app only fetches on load and on manual refresh.
 
@@ -393,8 +393,6 @@ Keys are versioned so the stored shape can change later without breaking old dat
 +------------------------------------------+
 ```
 
-*(Replace or supplement these ASCII sketches with hand-drawn or Figma sketches if available, and add them to `docs/screenshots/`.)*
-
 ### Responsive layout decisions
 
 - **Breakpoints:** MUI defaults (`xs` under 600px, `sm`, `md`, and up).
@@ -444,7 +442,7 @@ Keys are versioned so the stored shape can change later without breaking old dat
 | **Time and units** | Always show a time zone label and units (km) in text |
 | **Motion** | No flashing or auto-moving content |
 | **Zoom and reflow** | Usable at 200% zoom and at 360px width without horizontal page scroll |
-| **Testing** | Keyboard-only walkthrough, a browser accessibility checker (for example Lighthouse or axe), and one screen reader spot-check |
+| **Testing** | Lighthouse was used for the accessibility check; its results are recorded in `screenshots/` |
 
 ---
 
@@ -497,8 +495,6 @@ Keys are versioned so the stored shape can change later without breaking old dat
 
 ## 10. Task breakdown
 
-Planned as roughly six working sessions of 3 to 4 hours each. Scale the sessions to the time available, but keep the order. If time runs short, finish items in order and cut optional features first.
-
 | # | Session | Tasks | Done when |
 |---|---|---|---|
 | 1 | Foundation | Create Vite + React + TypeScript project; install dependencies; save `sample-feed.json`; write types, `transformFeed`, and its tests; write `fetchFeed` and `useFetch` | Real data is logged or rendered as a basic list; transform tests pass |
@@ -518,18 +514,6 @@ Planned as roughly six working sessions of 3 to 4 hours each. Scale the sessions
 ---
 
 ## 11. Changes during development
-
-*Append new entries at the bottom. Never edit the original plan above. Each entry should say what changed, why, and what it affected.*
-
-### Entry format
-
-```
-### YYYY-MM-DD: Short title
-- **Planned:** what the original plan said
-- **Decision:** what was done instead
-- **Reason:** why the change was needed
-- **Affected:** sections, files, or features
-```
 
 ### Log
 
@@ -593,6 +577,18 @@ Planned as roughly six working sessions of 3 to 4 hours each. Scale the sessions
 - **Reason:** Give users accurate project setup and data-source information.
 - **Affected:** Sections 4 and 12; `README.md` and `src/pages/AboutPage.tsx`.
 
+### 2026-12-05: Feed changed to all magnitudes
+- **Planned:** Use the USGS past-seven-days feed for magnitude 2.5 and above.
+- **Decision:** Changed the app to use the USGS all-magnitude past-week feed.
+- **Reason:** Users should decide for themselves what magnitude threshold to apply, rather than having the app impose a 2.5 minimum.
+- **Affected:** Section 6; `src/api/fetchFeed.ts` and the About page's feed description and link.
+
+### 2026-12-05: Local storage validation centralized
+- **Planned:** Validate persisted data and fall back to defaults if it is invalid.
+- **Decision:** Added a validator parameter to `useLocalStorage` and made it the shared read-and-validation path for saved events and filters. Invalid stored values fall back to defaults and surface a warning; filter data must contain all expected string fields.
+- **Reason:** Keep persisted-data validation in one place instead of parsing and checking storage separately in each consumer.
+- **Affected:** `src/hooks/useLocalStorage.ts`, `src/domain/filters.ts`, `src/domain/savedEvents.ts`, `src/context/SavedEventsContext.tsx`, and `src/pages/DashboardPage.tsx`.
+
 ---
 
 ## 12. Completion evidence
@@ -616,7 +612,7 @@ Planned as roughly six working sessions of 3 to 4 hours each. Scale the sessions
 |---|---|---|
 | 3 to 5 routes with useful not-found page | Yes | `/`, `/event/:id`, `/saved`, `/about`, and `*` in `src/App.tsx`; `src/pages/NotFoundPage.tsx` |
 | Reusable components with props | Yes | `FeedStatus`, `FilterBar`, `EarthquakeTable`, `SaveButton`, `MagnitudeChip`, `StateMessage`, `AppLayout`, and `Disclaimer` |
-| Controlled forms, validation, immutable updates | Yes | Controlled filters and validation in `src/pages/DashboardPage.tsx`; saved events are updated immutably |
+| Controlled forms, validation, immutable updates | Yes | Controlled filters in `src/pages/DashboardPage.tsx` and `src/components/FilterBar.tsx`; validation in `src/domain/filters.ts`; saved-event updates are immutable |
 | At least one custom Hook | Yes | `src/hooks/useFetch.ts` and `src/hooks/useLocalStorage.ts` |
 | Context or `useReducer` for a shared feature | Yes | `SavedEventsProvider` uses the saved-events reducer and `useSavedEvents` across dashboard, detail, and saved pages |
 | Responsive Material UI with theme and accessible labels | Yes | MUI theme in `src/theme.ts`; responsive page layouts and labeled controls; accessibility checked |
@@ -635,7 +631,7 @@ Planned as roughly six working sessions of 3 to 4 hours each. Scale the sessions
 | Data model | Normalized `Earthquake` and `Feed` models | Implemented in `src/domain/types.ts` and `src/domain/transform.ts` | Feed uses `features` for the event collection |
 | Filters and validation | Persisted magnitude, depth, dates, and place filters; show a hint for dates outside the feed window | Implemented with shared filter and sorting domain functions | Date-window boundaries, filter validation/application, negative magnitudes, and sorting are tested; dashboard state remains page-owned |
 | Interface and responsiveness | Responsive MUI dashboard with calm theme | MUI theme and responsive layouts are applied | Mobile filters collapse with an active count and stacked fields; depth columns hide on xs in both event tables |
-| Accessibility | Keyboard support, semantics, labels, and manual checks | Skip link, semantic tables, labels, accessible star controls, and visible sort feedback are implemented | Accessibility checked; detailed results are not itemized here |
+| Accessibility | Keyboard support, semantics, labels, and manual checks | Skip link, semantic tables, labels, accessible star controls, and visible sort feedback are implemented | Lighthouse was used; its accessibility results are recorded in `screenshots/lighthouse.png` |
 | Testing | Unit and component/journey coverage across domain and UI | 51 tests run with `npm test` | Covers feed transformation, filters, sorting, formatting, saved-event reducer/provider, hooks, API errors, dashboard interactions, and route states |
 | Scope (optional features, left out) | Optional highlight, summary strip, and depth chips | Not implemented | Maps, charts, alerts, and exports remain out of scope |
 

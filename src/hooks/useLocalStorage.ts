@@ -5,6 +5,8 @@ interface LocalStorageState<T> {
   error: string | null;
 }
 
+type Validator<T> = (value: unknown) => value is T;
+
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
@@ -12,6 +14,7 @@ function getErrorMessage(error: unknown): string {
 export function useLocalStorage<T>(
   key: string,
   initialValue: T,
+  validator: Validator<T>,
 ) {
   const [state, setState] = useState<LocalStorageState<T>>(() => {
     try {
@@ -19,8 +22,14 @@ export function useLocalStorage<T>(
       if (stored === null) return { value: initialValue, error: null };
 
       const parsed: unknown = JSON.parse(stored);
+      if (!validator(parsed)) {
+        return {
+          value: initialValue,
+          error: "Could not read saved data from browser storage: stored data has an invalid format.",
+        };
+      }
 
-      return { value: parsed as T, error: null };
+      return { value: parsed, error: null };
     } catch (error) {
       return {
         value: initialValue,

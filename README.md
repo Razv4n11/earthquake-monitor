@@ -12,9 +12,12 @@ Earthquake Monitor is a responsive dashboard for exploring recent earthquake act
 - View feed update and fetch times, data limitations, and a glossary of earthquake terms.
 - Use the interface on desktop and mobile layouts.
 
-## Getting started
+## Requirements
 
-You need Node.js and npm installed.
+- Node.js `^20.19.0` or `>=22.12.0` (Vite 8 requirement)
+- npm
+
+## Getting started
 
 ```sh
 npm install
@@ -22,6 +25,26 @@ npm run dev
 ```
 
 Open the local URL printed by Vite in your browser.
+
+## Project structure
+
+```text
+docs/             Project plan and documentation
+  screenshots/    Desktop and mobile screenshots
+public/           Static files served as-is
+src/
+  api/            USGS feed requests
+  assets/         Imported assets
+  components/     Shared interface components
+  context/        Shared React context providers
+  content/        Bundled content, including the glossary
+  domain/         Data types, transformations, filtering, and sorting
+  fixtures/       Sample feed data for tests
+  hooks/          Reusable React hooks
+  pages/          Route-level pages and page tests
+  test/           Test setup
+  testUtils/      Shared test helpers
+```
 
 ## Available scripts
 

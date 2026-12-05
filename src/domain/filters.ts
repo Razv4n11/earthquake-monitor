@@ -12,7 +12,22 @@ export interface Filters {
   search: string;
 }
 
+const FILTER_KEYS = [
+  "minMag",
+  "maxMag",
+  "minDepth",
+  "maxDepth",
+  "from",
+  "to",
+  "search",
+] as const satisfies readonly (keyof Filters)[];
+
 export type FilterErrors = Partial<Record<keyof Filters, string>>;
+
+export function isFilters(value: unknown): value is Filters {
+  return typeof value === "object" && value !== null && !Array.isArray(value) &&
+    FILTER_KEYS.every((key) => typeof (value as Record<string, unknown>)[key] === "string");
+}
 
 export function applyFilters(events: Earthquake[], filters: Filters): Earthquake[] {
   const from = filters.from ? new Date(`${filters.from}T00:00:00`).getTime() : null;

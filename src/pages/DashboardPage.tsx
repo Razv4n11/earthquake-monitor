@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Alert, Box, Button, Stack, Typography } from "@mui/material";
 import { useOutletContext } from "react-router-dom";
 import type { Earthquake, Feed } from "../domain/types";
 import {
   applyFilters,
+  isFilters,
   isOutsideFeedDateWindow,
   validateFilters,
   type FilterErrors,
@@ -15,6 +16,7 @@ import EarthquakeTable from "../components/EarthquakeTable";
 import FeedStatus from "../components/FeedStatus";
 import FilterBar from "../components/FilterBar";
 import StateMessage from "../components/StateMessage";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 
 type FeedContext =
   | { status: "loading"; refetch: () => void }
@@ -33,36 +35,11 @@ const DEFAULT_FILTERS: Filters = {
 const FILTERS_STORAGE_KEY = "eqm:filters:v1";
 const ROWS_PER_PAGE = 25;
 
-function readFilters(): Filters {
-  try {
-    const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
-    if (!stored) return DEFAULT_FILTERS;
-
-    const parsed: unknown = JSON.parse(stored);
-    if (!parsed || typeof parsed !== "object") return DEFAULT_FILTERS;
-    const values = parsed as Record<string, unknown>;
-    const read = (key: keyof Filters) => {
-      const value = values[key];
-      return typeof value === "string" ? value : "";
-    };
-    return {
-      minMag: read("minMag"),
-      maxMag: read("maxMag"),
-      minDepth: read("minDepth"),
-      maxDepth: read("maxDepth"),
-      from: read("from"),
-      to: read("to"),
-      search: read("search"),
-    };
-  } catch {
-    return DEFAULT_FILTERS;
-  }
-}
-
 function DashboardPage() {
   const feed = useOutletContext<FeedContext>();
   const savedEvents = useSavedEvents();
-  const [filters, setFilters] = useState<Filters>(readFilters);
+  const filterStorage = useLocalStorage(FILTERS_STORAGE_KEY, DEFAULT_FILTERS, isFilters);
+  const filters = filterStorage.value;
   const [sortKey, setSortKey] = useState<SortKey>("time");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(0);
@@ -79,14 +56,6 @@ function DashboardPage() {
     [savedEvents.events],
   );
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
-    } catch {
-      // Filters remain usable for this visit when browser storage is unavailable.
-    }
-  }, [filters]);
-
   const events = useMemo(() => {
     if (feed.status !== "success" || hasErrors) return [];
     return sortEvents(
@@ -97,7 +66,7 @@ function DashboardPage() {
   }, [feed, filters, hasErrors, sortDirection, sortKey]);
 
   const updateFilter = (key: keyof Filters, value: string) => {
-    setFilters((current) => ({ ...current, [key]: value }));
+    filterStorage.setValue({ ...filters, [key]: value });
     setPage(0);
   };
 
@@ -111,7 +80,7 @@ function DashboardPage() {
   };
 
   const resetFilters = () => {
-    setFilters(DEFAULT_FILTERS);
+    filterStorage.setValue(DEFAULT_FILTERS);
     setPage(0);
   };
 
@@ -146,6 +115,7 @@ function DashboardPage() {
       )}
       {feed.status === "success" && (
         <>
+          {filterStorage.error && <Alert severity="warning">{filterStorage.error}</Alert>}
           {savedEvents.error && <Alert severity="warning">{savedEvents.error}</Alert>}
           <FeedStatus
             generated={feed.data.generated}

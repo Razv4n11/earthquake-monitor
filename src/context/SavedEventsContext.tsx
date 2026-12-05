@@ -9,43 +9,16 @@ import {
 import { SavedEventsContext } from "./savedEventsContextValue";
 import {
   EMPTY_SAVED_EVENTS,
+  isSavedEvents,
   reducer,
   SAVED_EVENTS_KEY,
-  type SavedEvents,
 } from "../domain/savedEvents";
 import type { Earthquake } from "../domain/types";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 
-function isEarthquake(value: unknown): value is Earthquake {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const event = value as Record<string, unknown>;
-  return typeof event.id === "string" &&
-    (typeof event.magnitude === "number" || event.magnitude === null) &&
-    (typeof event.magType === "string" || event.magType === null) &&
-    typeof event.place === "string" &&
-    typeof event.time === "number" &&
-    typeof event.updated === "number" &&
-    typeof event.depthKm === "number" &&
-    typeof event.lat === "number" &&
-    typeof event.lon === "number" &&
-    typeof event.url === "string" &&
-    typeof event.status === "string" &&
-    typeof event.tsunami === "boolean" &&
-    (typeof event.felt === "number" || event.felt === null);
-}
-
-function isSavedEvents(value: unknown): value is SavedEvents {
-  return typeof value === "object" && value !== null && !Array.isArray(value) &&
-    Object.entries(value).every(([id, event]) => isEarthquake(event) && event.id === id);
-}
-
-function normalizeSavedEvents(value: unknown): SavedEvents {
-  return isSavedEvents(value) ? value : EMPTY_SAVED_EVENTS;
-}
-
 export function SavedEventsProvider({ children }: { children: ReactNode }) {
-  const storage = useLocalStorage<unknown>(SAVED_EVENTS_KEY, EMPTY_SAVED_EVENTS);
-  const [events, dispatch] = useReducer(reducer, storage.value, normalizeSavedEvents);
+  const storage = useLocalStorage(SAVED_EVENTS_KEY, EMPTY_SAVED_EVENTS, isSavedEvents);
+  const [events, dispatch] = useReducer(reducer, storage.value);
   const lastPersistedValue = useRef(JSON.stringify(events));
   const persistEvents = storage.setValue;
 
@@ -67,8 +40,7 @@ export function SavedEventsProvider({ children }: { children: ReactNode }) {
     dispatch({ type: "clear" });
   }, []);
 
-  const error = storage.error ??
-    (isSavedEvents(storage.value) ? null : "Saved-event data in browser storage has an invalid format.");
+  const error = storage.error;
   const value = useMemo(
     () => ({ events, error, addEvent, removeEvent, clearEvents }),
     [events, error, addEvent, removeEvent, clearEvents],

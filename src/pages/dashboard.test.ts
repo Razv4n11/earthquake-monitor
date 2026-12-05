@@ -114,6 +114,20 @@ test("renders feed status and events from the current feed", () => {
   assert.ok(screen.getByRole("link", { name: "Large Japan Event" }));
 });
 
+test("falls back and warns when stored filters fail validation", () => {
+  window.localStorage.setItem(
+    "eqm:filters:v1",
+    JSON.stringify({ minMag: "3" }),
+  );
+  render(createElement(TestApp));
+
+  assert.ok(screen.getByText(/Could not read saved data from browser storage/));
+  assert.equal(
+    (screen.getByRole("spinbutton", { name: "Min magnitude" }) as HTMLInputElement).value,
+    "",
+  );
+});
+
 test("shows validation feedback for invalid filters without crashing", () => {
   render(createElement(TestApp));
   fireEvent.change(screen.getByRole("spinbutton", { name: "Min magnitude" }), {
