@@ -2,7 +2,7 @@ import { AppBar, Toolbar, Typography, Button, Container, Box, Link as MuiLink } 
 import { NavLink, Outlet } from "react-router-dom";
 import { fetchFeed } from "../api/fetchFeed";
 import { useFetch } from "../hooks/useFetch";
-//import Disclaimer from "./Disclaimer";
+import Disclaimer from "./Disclaimer";
 
 const navItems = [
   { to: "/", label: "Dashboard", end: true },
@@ -54,7 +54,7 @@ export default function AppLayout() {
 
       <Box component="footer" sx={{ py: 2, borderTop: 1, borderColor: "divider" }}>
         <Container>
-          {/* <Disclaimer /> */}
+          <Disclaimer />
         </Container>
       </Box>
     </Box>

@@ -1,4 +1,4 @@
-import {Earthquake} from "../domain/types.ts";
+import type { Earthquake } from "../domain/types.ts";
 
 type SavedMap = Record<string, Earthquake>;
 type Action =
@@ -6,7 +6,7 @@ type Action =
   | { type: "remove"; id: string }
   | { type: "clear" };
 
-function reducer(state: SavedMap, action: Action): SavedMap {
+export function reducer(state: SavedMap, action: Action): SavedMap {
   switch (action.type) {
     case "add":    return { ...state, [action.event.id]: action.event };
     case "remove": { const { [action.id]: _, ...rest } = state; return rest; }

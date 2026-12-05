@@ -21,8 +21,16 @@ import {
   Typography,
 } from "@mui/material";
 import RefreshIcon from "@mui/icons-material/Refresh";
-import { useOutletContext } from "react-router-dom";
+import StarBorderIcon from "@mui/icons-material/StarBorder";
+import StarIcon from "@mui/icons-material/Star";
+import { Link as RouterLink, useOutletContext } from "react-router-dom";
 import type { Feed } from "../domain/types";
+import {
+  EMPTY_SAVED_EVENTS,
+  SAVED_EVENTS_KEY,
+} from "../domain/savedEvents";
+import { formatDateTime, formatDepth, formatMagnitude } from "../domain/format";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 
 interface Filters {
   minMag: string;
@@ -122,19 +130,9 @@ function validateFilters(filters: Filters): Partial<Record<keyof Filters, string
   return errors;
 }
 
-function formatDateTime(timestamp: number): string {
-  return new Intl.DateTimeFormat(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZoneName: "short",
-  }).format(timestamp);
-}
-
 function DashboardPage() {
   const feed = useOutletContext<FeedContext>();
+  const savedEvents = useLocalStorage(SAVED_EVENTS_KEY, EMPTY_SAVED_EVENTS);
   const [filters, setFilters] = useState<Filters>(readFilters);
   const [sortKey, setSortKey] = useState<SortKey>("time");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
@@ -207,6 +205,20 @@ function DashboardPage() {
     setPage(0);
   };
 
+  const toggleSavedEvent = (id: string) => {
+    if (feed.status !== "success") return;
+    const event = feed.data.features.find((feature) => feature.id === id);
+    if (!event) return;
+
+    const nextSavedEvents = { ...savedEvents.value };
+    if (nextSavedEvents[id]) {
+      delete nextSavedEvents[id];
+    } else {
+      nextSavedEvents[id] = event;
+    }
+    savedEvents.setValue(nextSavedEvents);
+  };
+
   const field = (
     key: keyof Filters,
     label: string,
@@ -234,7 +246,7 @@ function DashboardPage() {
     <Stack spacing={3}>
       <Box>
         <Typography variant="overline" color="text.secondary">
-          USGS · Past 7 days · Magnitude 2.5+
+          USGS · Past 7 days
         </Typography>
         <Typography component="h1" variant="h4" sx={{ fontWeight: 700, mt: 0.5 }}>
           Earthquake dashboard
@@ -249,11 +261,12 @@ function DashboardPage() {
           severity="error"
           action={<Button color="inherit" size="small" onClick={feed.refetch}>Retry</Button>}
         >
-          Couldn’t load the USGS feed: {feed.error}
+          Couldn't load the USGS feed: {feed.error}
         </Alert>
       )}
       {feed.status === "success" && (
         <>
+          {savedEvents.error && <Alert severity="warning">{savedEvents.error}</Alert>}
           <Paper variant="outlined" sx={{ p: 2 }}>
             <Stack
               direction={{ xs: "column", sm: "row" }}
@@ -321,6 +334,7 @@ function DashboardPage() {
                   <Table size="small" aria-label="Recent earthquakes">
                     <TableHead>
                       <TableRow>
+                        <TableCell scope="col">Save</TableCell>
                         {([
                           ["time", "Time"],
                           ["magnitude", "Magnitude"],
@@ -349,17 +363,28 @@ function DashboardPage() {
                     <TableBody>
                       {events.slice(page * ROWS_PER_PAGE, (page + 1) * ROWS_PER_PAGE).map((event) => (
                         <TableRow key={event.id} hover>
+                          <TableCell>
+                            <Tooltip title={savedEvents.value[event.id] ? "Remove from saved events" : "Save event"}>
+                              <IconButton
+                                aria-label={`${savedEvents.value[event.id] ? "Remove" : "Save"} ${event.place} ${savedEvents.value[event.id] ? "from saved events" : "to saved events"}`}
+                                aria-pressed={Boolean(savedEvents.value[event.id])}
+                                onClick={() => toggleSavedEvent(event.id)}
+                              >
+                                {savedEvents.value[event.id] ? <StarIcon /> : <StarBorderIcon />}
+                              </IconButton>
+                            </Tooltip>
+                          </TableCell>
                           <TableCell>{formatDateTime(event.time)}</TableCell>
                           <TableCell>
                             <Chip
                               size="small"
-                              label={event.magnitude === null ? "N/A" : event.magnitude.toFixed(1)}
+                              label={formatMagnitude(event.magnitude)}
                               variant="outlined"
                             />
                           </TableCell>
-                          <TableCell>{event.depthKm.toFixed(1)}</TableCell>
+                          <TableCell>{formatDepth(event.depthKm)}</TableCell>
                           <TableCell>
-                            <MuiLink href={event.url} target="_blank" rel="noreferrer">
+                            <MuiLink component={RouterLink} to={`/event/${event.id}`}>
                               {event.place}
                             </MuiLink>
                           </TableCell>
@@ -380,12 +405,6 @@ function DashboardPage() {
               </Paper>
             )}
           </Box>
-          <Typography variant="caption" color="text.secondary">
-            Informational data only. This dashboard is not an emergency alert service.{" "}
-            <MuiLink href="https://earthquake.usgs.gov/" target="_blank" rel="noreferrer">
-              Data from the USGS
-            </MuiLink>
-          </Typography>
         </>
       )}
     </Stack>
