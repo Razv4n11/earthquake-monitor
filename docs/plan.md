@@ -581,22 +581,34 @@ Planned as roughly six working sessions of 3 to 4 hours each. Scale the sessions
 - **Reason:** Keep the primary event information readable on narrow screens while retaining depth sorting and values on larger layouts.
 - **Affected:** Sections 5 and 12; `src/components/EarthquakeTable.tsx` and `src/pages/SavedPage.tsx`.
 
+### 2026-12-05: Accessibility review and screenshots completed
+- **Planned:** Check accessibility and responsive behavior, capture desktop/mobile screenshots, and record completion evidence.
+- **Decision:** Accessibility was checked and screenshots for the planned screens and states were added to the repository-root `screenshots/` directory.
+- **Reason:** Complete the final review and evidence tasks from the project plan.
+- **Affected:** Sections 8 and 12; `screenshots/`.
+
+### 2026-12-05: Project README added
+- **Planned:** Document the project purpose, features, setup, scripts, data source, and known limitations.
+- **Decision:** Replaced the Vite starter README with project-specific documentation and corrected the About page to describe and link to the all-magnitude weekly feed the app actually uses.
+- **Reason:** Give users accurate project setup and data-source information.
+- **Affected:** Sections 4 and 12; `README.md` and `src/pages/AboutPage.tsx`.
+
 ---
 
 ## 12. Completion evidence
 
-*Status recorded on 2026-12-05. Automated test coverage is in place; screenshots have not yet been captured.*
+*Status updated on 2026-12-05. Accessibility has been checked, screenshots have been captured, and automated test coverage is in place.*
 
 ### Screenshots
 
 | Screen | Desktop | Mobile |
 |---|---|---|
-| Dashboard (loaded, with filters applied) | `screenshots/dashboard-desktop.png` | `screenshots/dashboard-mobile.png` |
-| Dashboard (empty state, error state) | `screenshots/empty-desktop.png`, `screenshots/error-desktop.png` | `screenshots/empty-mobile.png` |
-| Event detail | `screenshots/detail-desktop.png` | `screenshots/detail-mobile.png` |
-| Saved events | `screenshots/saved-desktop.png` | `screenshots/saved-mobile.png` |
-| About | `screenshots/about-desktop.png` | `screenshots/about-mobile.png` |
-| Not found | `screenshots/notfound-desktop.png` | `screenshots/notfound-mobile.png` |
+| Dashboard (loaded, with filters applied) | [`dashboard-desktop.png`](../screenshots/dashboard-desktop.png) | [`dashboard-mobile.png`](../screenshots/dashboard-mobile.png) |
+| Dashboard (empty state, error state) | [`empty-desktop.png`](../screenshots/empty-desktop.png), [`error-desktop.png`](../screenshots/error-desktop.png) | [`empty-mobile.png`](../screenshots/empty-mobile.png), [`error-mobile.png`](../screenshots/error-mobile.png) |
+| Event detail | [`detail-desktop.png`](../screenshots/detail-desktop.png) | [`detail-mobile.png`](../screenshots/detail-mobile.png) |
+| Saved events | [`saved-desktop.png`](../screenshots/saved-desktop.png) | [`saved-mobile.png`](../screenshots/saved-mobile.png) |
+| About | [`about-desktop.png`](../screenshots/about-desktop.png) | [`about-mobile.png`](../screenshots/about-mobile.png) |
+| Not found | [`notfound-desktop.png`](../screenshots/notfound-desktop.png) | [`notfound-mobile.png`](../screenshots/notfound-mobile.png) |
 
 ### Requirements checklist
 
@@ -607,7 +619,7 @@ Planned as roughly six working sessions of 3 to 4 hours each. Scale the sessions
 | Controlled forms, validation, immutable updates | Yes | Controlled filters and validation in `src/pages/DashboardPage.tsx`; saved events are updated immutably |
 | At least one custom Hook | Yes | `src/hooks/useFetch.ts` and `src/hooks/useLocalStorage.ts` |
 | Context or `useReducer` for a shared feature | Yes | `SavedEventsProvider` uses the saved-events reducer and `useSavedEvents` across dashboard, detail, and saved pages |
-| Responsive Material UI with theme and accessible labels | Mostly | MUI theme in `src/theme.ts`; responsive page layouts and labeled controls. No formal accessibility audit recorded |
+| Responsive Material UI with theme and accessible labels | Yes | MUI theme in `src/theme.ts`; responsive page layouts and labeled controls; accessibility checked |
 | Loading, empty, success, and error states | Yes | Feed and event-detail states; saved-page empty and storage-error states |
 | One primary public API only | Yes | USGS feed via `src/api/fetchFeed.ts` |
 | Bundled JSON for read-only content, `localStorage` for user data | Yes | `src/content/glossary.json` and `src/fixtures/sample-feed.json`; filters and saved events use `localStorage` |
@@ -623,10 +635,10 @@ Planned as roughly six working sessions of 3 to 4 hours each. Scale the sessions
 | Data model | Normalized `Earthquake` and `Feed` models | Implemented in `src/domain/types.ts` and `src/domain/transform.ts` | Feed uses `features` for the event collection |
 | Filters and validation | Persisted magnitude, depth, dates, and place filters; show a hint for dates outside the feed window | Implemented with shared filter and sorting domain functions | Date-window boundaries, filter validation/application, negative magnitudes, and sorting are tested; dashboard state remains page-owned |
 | Interface and responsiveness | Responsive MUI dashboard with calm theme | MUI theme and responsive layouts are applied | Mobile filters collapse with an active count and stacked fields; depth columns hide on xs in both event tables |
-| Accessibility | Keyboard support, semantics, labels, and manual checks | Skip link, semantic tables, labels, and accessible star controls are implemented | No keyboard walkthrough or formal audit is recorded |
+| Accessibility | Keyboard support, semantics, labels, and manual checks | Skip link, semantic tables, labels, accessible star controls, and visible sort feedback are implemented | Accessibility checked; detailed results are not itemized here |
 | Testing | Unit and component/journey coverage across domain and UI | 51 tests run with `npm test` | Covers feed transformation, filters, sorting, formatting, saved-event reducer/provider, hooks, API errors, dashboard interactions, and route states |
 | Scope (optional features, left out) | Optional highlight, summary strip, and depth chips | Not implemented | Maps, charts, alerts, and exports remain out of scope |
 
 ### Short reflection
 
-The core user journeys and five routes match the plan, including feed loading, filtering, saving, event details, and responsible data-source messaging. The dashboard uses the planned presentation components, and saved events are shared through a reducer-backed Context while filters remain page-local. The glossary is bundled separately as JSON, as recorded in section 11. Remaining work includes accessibility checks and screenshots.
+The core user journeys and five routes match the plan, including feed loading, filtering, saving, event details, and responsible data-source messaging. The dashboard uses the planned presentation components, and saved events are shared through a reducer-backed Context while filters remain page-local. The glossary is bundled separately as JSON, as recorded in section 11. Accessibility has been checked, desktop/mobile screenshots are recorded above, and the project README documents setup, scripts, the actual USGS feed, and known limitations. The optional features listed as out of scope remain unimplemented.

@@ -30,14 +30,14 @@ export default function AboutPage() {
           </Typography>
           <Typography>
             This dashboard uses the United States Geological Survey (USGS)
-            GeoJSON feed of magnitude 2.5 and larger earthquakes from the past
-            seven days. The feed is updated regularly.
+            GeoJSON feed of earthquakes of all magnitudes from the past seven
+            days. The feed is updated regularly.
           </Typography>
           <MuiLink
-            href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson"
+            href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson"
             target="_blank"
             rel="noreferrer"
-            aria-label="View the USGS magnitude 2.5+ past-week feed (opens in a new tab)"
+            aria-label="View the USGS all-magnitude past-week feed (opens in a new tab)"
           >
             View the USGS feed
           </MuiLink>

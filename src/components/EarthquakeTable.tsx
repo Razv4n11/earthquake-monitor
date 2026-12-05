@@ -58,7 +58,10 @@ export default function EarthquakeTable({
                 <TableCell
                   key={key}
                   scope="col"
-                  sx={key === "depthKm" ? { display: { xs: "none", sm: "table-cell" } } : undefined}
+                  sx={{
+                    ...(key === "depthKm" && { display: { xs: "none", sm: "table-cell" } }),
+                    ...(sortKey === key && { bgcolor: "grey.200" }),
+                  }}
                   aria-sort={sortKey === key
                     ? sortDirection === "asc" ? "ascending" : "descending"
                     : "none"}
@@ -67,6 +70,11 @@ export default function EarthquakeTable({
                     active={sortKey === key}
                     direction={sortKey === key ? sortDirection : "asc"}
                     onClick={() => onSortChange(key)}
+                    sx={{
+                      "&.Mui-focusVisible .MuiTableSortLabel-icon": {
+                        opacity: 0.5,
+                      },
+                    }}
                   >
                     {label}
                   </TableSortLabel>

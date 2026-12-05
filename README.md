@@ -1,32 +1,51 @@
-# React + TypeScript + Vite
+# Earthquake Monitor
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Earthquake Monitor is a responsive dashboard for exploring recent earthquake activity reported by the USGS. It is intended for informational and educational use, not for emergency alerts or safety decisions.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Browse the current USGS earthquake feed in a sortable, paginated table.
+- Filter events by magnitude, depth, date, and place.
+- Open event details and follow links to the official USGS event page.
+- Save events and revisit them later on the Saved page.
+- Keep saved events and filter preferences in this browser.
+- View feed update and fetch times, data limitations, and a glossary of earthquake terms.
+- Use the interface on desktop and mobile layouts.
 
-## React Compiler
+## Getting started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+You need Node.js and npm installed.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the local URL printed by Vite in your browser.
+
+## Available scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Type-check and create a production build in `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run Oxlint |
+| `npm test` | Run the test suite |
+
+## Data source
+
+The app fetches the USGS Earthquake Hazards Program's **All Earthquakes, Past Week** GeoJSON summary feed:
+
+<https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson>
+
+The feed is public and does not require an API key. The app fetches it when opened and when manually refreshed; it does not refresh automatically. USGS event information can be revised, removed, or merged as it is reviewed.
+
+## Known limitations
+
+- The feed covers only the past seven days, so it is not suitable for long-term records or trend comparisons. Date filters cannot show events outside the loaded feed window.
+- An internet connection is needed to fetch the live feed. There is no offline feed cache.
+- Saved events and filter preferences are stored in browser `localStorage` on this device. They are not synced across browsers or devices and may be cleared with browser data.
+- The app does not provide maps, forecasts or notifications.
+
+**For informational and educational use only. This is not an emergency alert or early-warning service. Consult official local authorities and the USGS website for safety information.**
