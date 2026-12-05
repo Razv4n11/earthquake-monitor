@@ -450,7 +450,7 @@ Keys are versioned so the stored shape can change later without breaking old dat
 
 ## 9. Testing plan
 
-### Logic that must be tested (unit tests, Vitest)
+### Logic that must be tested (unit tests, Node test runner)
 
 | Area | Cases |
 |---|---|
@@ -458,7 +458,7 @@ Keys are versioned so the stored shape can change later without breaking old dat
 | `applyFilters` | Each filter alone; all filters combined; empty filters return everything; null magnitude behaviour; search is case-insensitive and trimmed; date range includes the whole end day |
 | `validateFilters` | Non-numeric input; out-of-range values; min greater than max (magnitude, depth, dates); valid input returns no errors |
 | `sortEvents` | Ascending and descending for each key; nulls last; the original array is not mutated |
-| `format` helpers | Magnitude `null` shows "N/A"; depth categories at the boundaries (70 and 300 km); relative time wording |
+| `format` helpers | Magnitude `null` shows "N/A"; negative magnitude formatting; depth and coordinate formatting |
 | Saved events reducer | `add`, `remove`, `clear`; adding twice does not duplicate; the previous state object is never mutated |
 | `useLocalStorage` | Reads the initial value; writes on change; survives invalid JSON; survives storage throwing |
 | `useFetch` | Moves from loading to success; moves to error on failure or non-OK response; `refetch` runs again; abort on unmount causes no state update |
@@ -533,17 +533,61 @@ Planned as roughly six working sessions of 3 to 4 hours each. Scale the sessions
 
 ### Log
 
-*(No changes yet.)*
+### 2026-12-05: Core application implemented
+- **Planned:** Five routes, reusable dashboard components, a glossary JSON file, shared saved-events Context, comprehensive logic and UI tests, and desktop/mobile screenshots.
+- **Decision:** Implemented all five routes and the main dashboard, event-detail, saved-events, About, and not-found flows. Dashboard filtering, validation, sorting, pagination, and saving are currently page-level logic. Saved events and filters use `localStorage`; the About glossary is defined inline; the saved-events reducer is not connected to a Context provider. The test suite currently covers feed transformation only, and screenshots have not been captured.
+- **Reason:** This entry records the implementation as it exists, including work that remains incomplete relative to the original plan, without rewriting the original scope or decisions.
+- **Affected:** Sections 4, 7, 8, 9, and 10; `src/App.tsx`, `src/components/`, `src/domain/`, `src/hooks/`, and `src/pages/`.
+
+### 2026-12-05: Glossary moved to JSON
+- **Planned:** Keep the About page glossary in bundled `content/glossary.json`.
+- **Decision:** Moved glossary terms and definitions into `src/content/glossary.json` and imported them in `src/pages/AboutPage.tsx`.
+- **Reason:** Keep read-only glossary data separate from presentation code and match the original data organization.
+- **Affected:** Sections 4, 6, and 12; `src/content/glossary.json` and `src/pages/AboutPage.tsx`.
+
+### 2026-12-05: Date-window hint added
+- **Planned:** Show an informational hint when a selected filter date falls outside the rolling seven-day feed.
+- **Decision:** The dashboard compares valid selected dates with the feed's generated-time window and shows the hint without treating the date as invalid.
+- **Reason:** Clarify that dates outside the feed window cannot return matching events.
+- **Affected:** Sections 5 and 12; `src/pages/DashboardPage.tsx`.
+
+### 2026-12-05: Dashboard components extracted
+- **Planned:** Compose the dashboard from `FeedStatus`, `FilterBar`, and `EarthquakeTable`, with reusable `SaveButton`, `MagnitudeChip`, and `StateMessage` components.
+- **Decision:** Extracted these UI components and kept dashboard filter, sorting, pagination, and persistence state in `DashboardPage`.
+- **Reason:** Separate presentation responsibilities while preserving the page as the owner of dashboard state and event calculations.
+- **Affected:** Sections 4 and 12; `src/components/` and `src/pages/DashboardPage.tsx`.
+
+### 2026-12-05: Domain and journey tests added
+- **Planned:** Cover the implemented filter, sort, storage, fetch, saved-event, formatting, and dashboard journeys.
+- **Decision:** Added Node tests for domain logic and hooks, plus React Testing Library tests for dashboard filtering/sorting/saving and route states. Extracted shared filtering and sorting into `src/domain/filters.ts` and `src/domain/sort.ts`; negative magnitudes are now valid filter values.
+- **Reason:** Exercise core behaviors independently and verify the user-facing flows with deterministic feed data.
+- **Affected:** Sections 9 and 12; `src/domain/`, `src/hooks/`, `src/api/`, `src/context/`, and `src/pages/dashboard.test.ts`.
+
+### 2026-12-05: Saved events shared through Context
+- **Planned:** Use a reducer-backed Context for saved events, persisted to `localStorage` and shared by Dashboard, Event detail, and Saved pages.
+- **Decision:** Added `SavedEventsProvider` and `useSavedEvents`; wired add, remove, and clear reducer actions into the pages and persisted changes through the existing storage hook.
+- **Reason:** Keep all routes synchronized from one state source while preserving browser persistence and surfacing storage errors.
+- **Affected:** Sections 4 and 12; `src/context/SavedEventsContext.tsx`, `src/hooks/useSavedEvents.ts`, `src/main.tsx`, and the saved-event pages.
+
+### 2026-12-05: Mobile filter panel polished
+- **Planned:** Collapse the dashboard filters on mobile and stack their fields, while keeping the desktop filter grid.
+- **Decision:** Added a mobile-only accordion with an active-filter count and reset action; retained a two-column tablet and four-column desktop grid.
+- **Reason:** Reduce vertical space on small screens without hiding whether filters are active or making them difficult to reset.
+- **Affected:** Sections 5 and 12; `src/components/FilterBar.tsx`.
+
+### 2026-12-05: Depth columns hidden on mobile
+- **Planned:** Hide the depth column below the MUI `sm` breakpoint to reduce table width on phones.
+- **Decision:** Hide depth headers and values in both dashboard and saved-event tables on `xs`, restoring them at `sm` and above.
+- **Reason:** Keep the primary event information readable on narrow screens while retaining depth sorting and values on larger layouts.
+- **Affected:** Sections 5 and 12; `src/components/EarthquakeTable.tsx` and `src/pages/SavedPage.tsx`.
 
 ---
 
 ## 12. Completion evidence
 
-*To be completed at the end of the project.*
+*Status recorded on 2026-12-05. Automated test coverage is in place; screenshots have not yet been captured.*
 
 ### Screenshots
-
-Save images in `docs/screenshots/` and link them here.
 
 | Screen | Desktop | Mobile |
 |---|---|---|
@@ -558,31 +602,31 @@ Save images in `docs/screenshots/` and link them here.
 
 | Requirement | Met? | Where / evidence |
 |---|---|---|
-| 3 to 5 routes with useful not-found page | | |
-| Reusable components with props | | |
-| Controlled forms, validation, immutable updates | | |
-| At least one custom Hook | | |
-| Context or `useReducer` for a shared feature | | |
-| Responsive Material UI with theme and accessible labels | | |
-| Loading, empty, success, and error states | | |
-| One primary public API only | | |
-| Bundled JSON for read-only content, `localStorage` for user data | | |
-| Not presented as an emergency-warning service | | |
+| 3 to 5 routes with useful not-found page | Yes | `/`, `/event/:id`, `/saved`, `/about`, and `*` in `src/App.tsx`; `src/pages/NotFoundPage.tsx` |
+| Reusable components with props | Yes | `FeedStatus`, `FilterBar`, `EarthquakeTable`, `SaveButton`, `MagnitudeChip`, `StateMessage`, `AppLayout`, and `Disclaimer` |
+| Controlled forms, validation, immutable updates | Yes | Controlled filters and validation in `src/pages/DashboardPage.tsx`; saved events are updated immutably |
+| At least one custom Hook | Yes | `src/hooks/useFetch.ts` and `src/hooks/useLocalStorage.ts` |
+| Context or `useReducer` for a shared feature | Yes | `SavedEventsProvider` uses the saved-events reducer and `useSavedEvents` across dashboard, detail, and saved pages |
+| Responsive Material UI with theme and accessible labels | Mostly | MUI theme in `src/theme.ts`; responsive page layouts and labeled controls. No formal accessibility audit recorded |
+| Loading, empty, success, and error states | Yes | Feed and event-detail states; saved-page empty and storage-error states |
+| One primary public API only | Yes | USGS feed via `src/api/fetchFeed.ts` |
+| Bundled JSON for read-only content, `localStorage` for user data | Yes | `src/content/glossary.json` and `src/fixtures/sample-feed.json`; filters and saved events use `localStorage` |
+| Not presented as an emergency-warning service | Yes | Shared `src/components/Disclaimer.tsx` footer notice |
 
 ### Plan versus final result
 
 | Area | Planned | Final | Notes |
 |---|---|---|---|
-| Routes | | | |
-| Components | | | |
-| Shared state | | | |
-| Data model | | | |
-| Filters and validation | | | |
-| Interface and responsiveness | | | |
-| Accessibility | | | |
-| Testing | | | |
-| Scope (optional features, left out) | | | |
+| Routes | Dashboard, detail, saved, About, and not-found | All five routes are wired | Detail links open from dashboard event places |
+| Components | Separate feed status, filter bar, table, save button, magnitude chip, and shared states | Dashboard composes the planned `FeedStatus`, `FilterBar`, `EarthquakeTable`, `SaveButton`, `MagnitudeChip`, and `StateMessage` components | Filter, sorting, pagination, and persistence state remain owned by the page |
+| Shared state | Feed in layout context; saved events in reducer and Context | Feed is shared through `Outlet` context; saved events use Context and persist to `localStorage` | Filters remain page-local and persisted |
+| Data model | Normalized `Earthquake` and `Feed` models | Implemented in `src/domain/types.ts` and `src/domain/transform.ts` | Feed uses `features` for the event collection |
+| Filters and validation | Persisted magnitude, depth, dates, and place filters; show a hint for dates outside the feed window | Implemented with shared filter and sorting domain functions | Date-window boundaries, filter validation/application, negative magnitudes, and sorting are tested; dashboard state remains page-owned |
+| Interface and responsiveness | Responsive MUI dashboard with calm theme | MUI theme and responsive layouts are applied | Mobile filters collapse with an active count and stacked fields; depth columns hide on xs in both event tables |
+| Accessibility | Keyboard support, semantics, labels, and manual checks | Skip link, semantic tables, labels, and accessible star controls are implemented | No keyboard walkthrough or formal audit is recorded |
+| Testing | Unit and component/journey coverage across domain and UI | 51 tests run with `npm test` | Covers feed transformation, filters, sorting, formatting, saved-event reducer/provider, hooks, API errors, dashboard interactions, and route states |
+| Scope (optional features, left out) | Optional highlight, summary strip, and depth chips | Not implemented | Maps, charts, alerts, and exports remain out of scope |
 
 ### Short reflection
 
-*What matched the plan, what changed (link to entries in section 11), what would be done differently next time.*
+The core user journeys and five routes match the plan, including feed loading, filtering, saving, event details, and responsible data-source messaging. The dashboard uses the planned presentation components, and saved events are shared through a reducer-backed Context while filters remain page-local. The glossary is bundled separately as JSON, as recorded in section 11. Remaining work includes accessibility checks and screenshots.

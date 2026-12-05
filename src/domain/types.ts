@@ -42,7 +42,7 @@ export interface RawEarthquake {
     type: "Feature",
     properties: {
         mag: number | null,
-        place: string,
+        place: string | null,
         time: number,
         updated: number,
         tz: number,

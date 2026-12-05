@@ -32,3 +32,20 @@ test('does not throw when an event has a null magnitude', () => {
 
     assert.doesNotThrow(() => transform(rawFeedWithNullMagnitude));
 });
+
+test('uses a fallback place when the feed place is missing', () => {
+    const rawFeedWithMissingPlace = structuredClone(rawFeed);
+    rawFeedWithMissingPlace.features[0].properties.place = null;
+
+    assert.equal(transform(rawFeedWithMissingPlace).features[0].place, 'Unknown location');
+});
+
+test('converts the USGS tsunami flag to a boolean', () => {
+    const rawFeedWithTsunami = structuredClone(rawFeed);
+    rawFeedWithTsunami.features[0].properties.tsunami = 1;
+    rawFeedWithTsunami.features[1].properties.tsunami = 0;
+    const events = transform(rawFeedWithTsunami).features;
+
+    assert.equal(events[0].tsunami, true);
+    assert.equal(events[1].tsunami, false);
+});

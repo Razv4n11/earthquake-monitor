@@ -23,44 +23,25 @@ import {
   Typography,
 } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
-import {
-  EMPTY_SAVED_EVENTS,
-  SAVED_EVENTS_KEY,
-  type SavedEvents,
-} from "../domain/savedEvents";
+import { sortEvents, type SortKey } from "../domain/sort";
 import { formatDateTime, formatDepth, formatMagnitude } from "../domain/format";
-import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useSavedEvents } from "../hooks/useSavedEvents";
 
-type SortKey = "time" | "magnitude" | "depthKm" | "place";
 const ROWS_PER_PAGE_OPTIONS = [10, 25, 50];
 
 export default function SavedPage() {
-  const savedEvents = useLocalStorage<SavedEvents>(
-    SAVED_EVENTS_KEY,
-    EMPTY_SAVED_EVENTS,
-
-  );
-  const events = useMemo(() => Object.values(savedEvents.value), [savedEvents.value]);
+  const savedEvents = useSavedEvents();
+  const events = useMemo(() => Object.values(savedEvents.events), [savedEvents.events]);
   const [sortKey, setSortKey] = useState<SortKey>("time");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
 
-  const sortedEvents = useMemo(() => [...events].sort((a, b) => {
-    if (sortKey === "place") {
-      const comparison = a.place.localeCompare(b.place);
-      return sortDirection === "asc" ? comparison : -comparison;
-    }
-    const left = a[sortKey];
-    const right = b[sortKey];
-    if (sortKey === "magnitude" && (left === null || right === null)) {
-      if (left === right) return 0;
-      return left === null ? 1 : -1;
-    }
-    const comparison = Number(left) - Number(right);
-    return sortDirection === "asc" ? comparison : -comparison;
-  }), [events, sortDirection, sortKey]);
+  const sortedEvents = useMemo(
+    () => sortEvents(events, sortKey, sortDirection),
+    [events, sortDirection, sortKey],
+  );
 
   const updateSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -72,14 +53,16 @@ export default function SavedPage() {
   };
 
   const removeEvent = (id: string) => {
-    const remaining = { ...savedEvents.value };
-    delete remaining[id];
-    savedEvents.setValue(remaining);
-    setPage((current) => Math.min(current, Math.max(0, Math.ceil(Object.keys(remaining).length / rowsPerPage) - 1)));
+    const remainingCount = Object.keys(savedEvents.events).length - 1;
+    savedEvents.removeEvent(id);
+    setPage((current) => Math.min(
+      current,
+      Math.max(0, Math.ceil(remainingCount / rowsPerPage) - 1),
+    ));
   };
 
   const clearEvents = () => {
-    savedEvents.setValue({});
+    savedEvents.clearEvents();
     setPage(0);
     setClearDialogOpen(false);
   };
@@ -136,6 +119,9 @@ export default function SavedPage() {
                       <TableCell
                         key={key}
                         scope="col"
+                        sx={key === "depthKm"
+                          ? { display: { xs: "none", sm: "table-cell" } }
+                          : undefined}
                         aria-sort={sortKey === key
                           ? sortDirection === "asc" ? "ascending" : "descending"
                           : "none"}
@@ -163,7 +149,9 @@ export default function SavedPage() {
                           variant="outlined"
                         />
                       </TableCell>
-                      <TableCell>{formatDepth(event.depthKm)}</TableCell>
+                      <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>
+                        {formatDepth(event.depthKm)}
+                      </TableCell>
                       <TableCell>
                         <MuiLink href={event.url} target="_blank" rel="noreferrer">
                           {event.place}

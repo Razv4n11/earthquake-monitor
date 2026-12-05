@@ -15,7 +15,7 @@ function transformEarthquake(rawEarthquake: RawEarthquake): Earthquake {
         id: rawEarthquake.id,
         magnitude: earthquakeProperties.mag,
         magType: earthquakeProperties.magType,
-        place: earthquakeProperties.place,
+        place: earthquakeProperties.place || 'Unknown location',
         time: earthquakeProperties.time,
         updated: earthquakeProperties.updated,
         depthKm: earthquakeGeometry.coordinates[2],

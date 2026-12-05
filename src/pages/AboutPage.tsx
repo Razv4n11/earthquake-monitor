@@ -8,24 +8,7 @@ import {
   Typography,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-
-const glossary = [
-  {
-    term: "Magnitude",
-    definition:
-      "A measure of the size of an earthquake. The scale is logarithmic, so a one-unit increase represents a much larger event, not a one-unit increase in shaking.",
-  },
-  {
-    term: "Depth",
-    definition:
-      "How far below the Earth's surface the earthquake began, shown in kilometres.",
-  },
-  {
-    term: "Automatic and reviewed",
-    definition:
-      "Automatic event values are computer-generated. Reviewed values have been checked by a person. Either may be revised as more information becomes available.",
-  },
-];
+import glossary from "../content/glossary.json";
 
 export default function AboutPage() {
   return (

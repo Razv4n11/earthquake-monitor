@@ -1,5 +1,4 @@
 import { Routes, Route } from "react-router-dom"
-//import { SavedEventsProvider } from "./hooks/useSavedEvents"
 import AppLayout from "./components/AppLayout"
 import DashboardPage from "./pages/DashboardPage"
 import EventDetailPage from "./pages/EventDetailPage"

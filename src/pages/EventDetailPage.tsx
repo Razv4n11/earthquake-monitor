@@ -10,11 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import { Link as RouterLink, useOutletContext, useParams } from "react-router-dom";
-import type { Feed, Earthquake } from "../domain/types";
-import {
-  EMPTY_SAVED_EVENTS,
-  SAVED_EVENTS_KEY,
-} from "../domain/savedEvents";
+import type { Feed } from "../domain/types";
 import {
   formatCoordinates,
   formatDateTime,
@@ -22,7 +18,7 @@ import {
   formatDepth,
   formatMagnitude,
 } from "../domain/format";
-import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useSavedEvents } from "../hooks/useSavedEvents";
 
 type FeedContext =
   | { status: "loading"; refetch: () => void }
@@ -45,15 +41,11 @@ function DetailField({ label, children }: { label: string; children: ReactNode }
 export default function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
   const feed = useOutletContext<FeedContext>();
-  const saved = useLocalStorage(SAVED_EVENTS_KEY, EMPTY_SAVED_EVENTS);
-  const savedEvents =
-    saved.value && typeof saved.value === "object" && !Array.isArray(saved.value)
-      ? saved.value as Record<string, Earthquake>
-      : {};
+  const saved = useSavedEvents();
   const feedEvent = feed.status === "success"
     ? feed.data.features.find((event) => event.id === id)
     : undefined;
-  const savedEvent = id ? savedEvents[id] : undefined;
+  const savedEvent = id ? saved.events[id] : undefined;
   const event = feedEvent ?? savedEvent;
 
   if (!id) {
